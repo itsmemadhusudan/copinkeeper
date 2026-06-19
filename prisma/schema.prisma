@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id                String   @id @default(cuid())
+  email             String   @unique
+  passwordHash      String?
+  gmailRefreshToken String?
+  createdAt         DateTime @default(now())
+}
+
+model Account {
+  id             String   @id @default(cuid())
+  name           String   @default("Main Account")
+  initialBalance Int      @default(0)
+  currency       String   @default("NPR")
+  createdAt      DateTime @default(now())
+}
+
+model Category {
+  id           String          @id @default(cuid())
+  name         String
+  type         TransactionType
+  color        String?
+  transactions Transaction[]
+}
+
+model Transaction {
+  id          String          @id @default(cuid())
+  type        TransactionType
+  amount      Int
+  description String
+  date        DateTime
+  notes       String?
+  categoryId  String
+  category    Category        @relation(fields: [categoryId], references: [id])
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+model EmailLog {
+  id        String         @id @default(cuid())
+  type      String
+  period    String?
+  status    EmailLogStatus
+  subject   String?
+  recipient String?
+  message   String?
+  createdAt DateTime       @default(now())
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([type, period])
+}
+
+enum EmailLogStatus {
+  SENT
+  SKIPPED
+  FAILED
+  COMPLETED
+}
